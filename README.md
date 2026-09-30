@@ -35,6 +35,8 @@ chmod +x flash_from_package.sh
 
 The script flashes the QSPI bootloader and writes the rootfs to NVMe. One package covers every Orin Nano and NX module variant. [packaging/README.md](packaging/README.md) has the details.
 
+Add `--encrypt` to put the rootfs on an encrypted partition that the Jetson unlocks by itself at boot. An SSD removed from the carrier then can't be read. [docs/disk_encryption.md](docs/disk_encryption.md) has the details.
+
 To customize the image, build it from source as described below.
 
 ## Build & Flash
@@ -88,6 +90,7 @@ Connect the carrier's USB port to your PC, then power the Jetson on with the For
 ```
 ./flash.sh PAB --sdcard     # SD card (NVIDIA dev kit modules)
 ./flash.sh PAB --usb        # USB thumb drive
+./flash.sh PAB --encrypt    # NVMe, rootfs encrypted (docs/disk_encryption.md)
 ```
 
 When the flash finishes, log in over Micro USB or WiFi:
@@ -141,6 +144,7 @@ sudo reboot
 | [docs/10gbe_ethernet.md](docs/10gbe_ethernet.md) | Auvidea M20E 10GbE adapter |
 | [docs/share_wifi.md](docs/share_wifi.md) | Share the host PC's WiFi with the Jetson over USB |
 | [docs/power.md](docs/power.md) | Power modes, clock speeds, and measured power draw |
+| [docs/disk_encryption.md](docs/disk_encryption.md) | Encrypted rootfs that unlocks itself at boot, and what it protects |
 | [docs/kernel_development.md](docs/kernel_development.md) | Manual kernel builds and device tree changes |
 | [docs/device-tree.md](docs/device-tree.md) | Where a device-tree change belongs, and how the build applies ARK's changes |
 | [docs/qspi_bootloader.md](docs/qspi_bootloader.md) | Flashing only the QSPI bootloader |
