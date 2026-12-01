@@ -86,7 +86,7 @@ NVIDIA's `flash.sh` reads the module's fuses and refuses a mismatch: `--secure-b
 
 ## Living with it
 
-- **`/boot` is signed at flash time.** Anything that rewrites it on the device leaves unsigned files that UEFI refuses. That includes jetson-io switching the camera overlay (it edits `extlinux.conf`) and an `apt upgrade` of the kernel or initrd packages. ARK images hold the kernel packages, but not `nvidia-l4t-initrd`. Pick the camera overlay at flash time (`products/<TARGET>/default_overlays`). Not yet tested: what L4TLauncher does when a payload fails verification; NVIDIA documents a fallback to the kernel partition.
+- **`/boot` is signed at flash time.** Anything that rewrites it on the device leaves unsigned files that UEFI refuses. That includes jetson-io switching the camera overlay (it edits `extlinux.conf`) and an `apt upgrade` of the kernel or initrd packages. ARK images hold the kernel and initrd packages. Pick the camera overlay at flash time (`products/<TARGET>/default_overlays`). Not yet tested: what L4TLauncher does when a payload fails verification; NVIDIA documents a fallback to the kernel partition.
 - **Bootloader updates need signing.** ARK images hold `nvidia-l4t-bootloader`; NVIDIA's capsule update flow covers signed updates.
 - **Kernel modules are not signature-checked** by this flow. See NVIDIA's *Kernel Module Signing* section.
 - **UEFI key rotation** (new db or dbx entries) goes through NVIDIA's capsule update flow, which this does not wrap.
