@@ -91,6 +91,7 @@ Connect the carrier's USB port to your PC, then power the Jetson on with the For
 ./flash.sh PAB --sdcard     # SD card (NVIDIA dev kit modules)
 ./flash.sh PAB --usb        # USB thumb drive
 ./flash.sh PAB --encrypt    # NVMe, rootfs encrypted (docs/disk_encryption.md)
+./flash.sh PAB --uefi-secure-boot KEYS   # UEFI Secure Boot; --secure-boot KEYS for fused modules (docs/secure_boot.md, draft)
 ```
 
 When the flash finishes, log in over Micro USB or WiFi:
@@ -145,6 +146,7 @@ sudo reboot
 | [docs/share_wifi.md](docs/share_wifi.md) | Share the host PC's WiFi with the Jetson over USB |
 | [docs/power.md](docs/power.md) | Power modes, clock speeds, and measured power draw |
 | [docs/disk_encryption.md](docs/disk_encryption.md) | Encrypted rootfs that unlocks itself at boot, and what it protects |
+| [docs/secure_boot.md](docs/secure_boot.md) | Draft: signed boot chain, UEFI Secure Boot, and the one-way fuse step |
 | [docs/kernel_development.md](docs/kernel_development.md) | Manual kernel builds and device tree changes |
 | [docs/device-tree.md](docs/device-tree.md) | Where a device-tree change belongs, and how the build applies ARK's changes |
 | [docs/qspi_bootloader.md](docs/qspi_bootloader.md) | Flashing only the QSPI bootloader |
