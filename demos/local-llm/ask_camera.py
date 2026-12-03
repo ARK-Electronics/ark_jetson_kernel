@@ -38,6 +38,12 @@ request = {
         {"type": "text", "text": arguments.question},
     ]}],
     "max_tokens": 200,
+    # Qwen's recommended sampling for its VL instruct models. Without a presence penalty, a list question can
+    # loop on the same few words until max_tokens.
+    "temperature": 0.7,
+    "top_p": 0.8,
+    "top_k": 20,
+    "presence_penalty": 1.5,
 }
 start = time.perf_counter()
 reply = urllib.request.urlopen(urllib.request.Request(f"{arguments.server}/v1/chat/completions", data=json.dumps(request).encode(), headers={"Content-Type": "application/json"}), timeout=300)
