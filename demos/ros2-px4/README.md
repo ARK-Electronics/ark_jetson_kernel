@@ -35,7 +35,7 @@ To try this without a flight controller, run PX4's simulator on the Jetson with 
 
 ## Fly offboard
 
-`offboard_hover.py` arms the vehicle, climbs to 5 m, hovers for 10 s and lands. Run it against the simulator, or on a real vehicle with the propellers off:
+`offboard_hover.py` arms the vehicle, climbs to 5 m, hovers for 10 s and lands. Run it against the simulator, or on a real vehicle with the propellers off. In the simulator, PX4 can take minutes to notice the touchdown and disarm, so the script stops waiting 60 s into the landing and says so:
 
 ```
 ./offboard_hover.py --altitude 5 --hover 10

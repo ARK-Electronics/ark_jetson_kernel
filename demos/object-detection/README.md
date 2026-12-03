@@ -6,7 +6,7 @@ Ultralytics YOLO is licensed under the AGPL-3.0. Shipping it in a product needs 
 
 ## Install
 
-You need internet on the Jetson and TensorRT, which comes with `sudo apt install nvidia-jetpack`. Then run:
+You need internet on the Jetson and `nvidia-jetpack` installed, as [the demos' README](../README.md) describes. Then run:
 
 ```
 ./setup.sh

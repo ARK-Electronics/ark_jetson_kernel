@@ -20,7 +20,7 @@ cd ark_jetson_kernel/demos
 
 Most demos install packages, so the Jetson needs internet. Without a network of its own, share your PC's connection over USB as [docs/share_wifi.md](../docs/share_wifi.md) describes.
 
-ARK's image has the CUDA driver but not the CUDA toolkit, TensorRT or Docker. The containers and local-llm demos need them. Install them once with NVIDIA's metapackage, which downloads about 5 GB:
+ARK's image has the CUDA driver but not the CUDA toolkit, TensorRT or Docker. Install them once with NVIDIA's metapackage before any demo, which downloads about 5 GB:
 
 ```
 sudo apt update
@@ -28,12 +28,6 @@ sudo apt install nvidia-jetpack
 ```
 
 Camera video to a ground station needs no demo: ARK-OS streams CAM0 over RTSP at `rtsp://<jetson address>:5600/camera1` and over WebRTC on the ARK UI's Video page.
-
-## Orin Nano or Orin NX
-
-The Orin NX has a hardware video encoder and the Orin Nano does not. On a Nano, ARK-OS's stream and the object-detection demo encode on the CPU, which costs frame rate and leaves less CPU for your own code. If the vehicle streams video while it runs vision or AI, use an Orin NX.
-
-The NX 16GB also has twice the GPU and four times the memory of the Nano 4GB, which decides how large a model fits.
 
 ## Where these were tested
 

@@ -13,7 +13,7 @@ You need internet on the Jetson. Then run:
 source ~/venvs/jetson/bin/activate
 ```
 
-PyTorch comes from PyTorch's CUDA 13.2 wheels for 64-bit Arm, which match JetPack 7.2. NVIDIA's older Jetson wheels, from JetPack 6, are built for CUDA 12 and don't load on JetPack 7.
+PyTorch comes from PyTorch's own CUDA 13.2 wheels for 64-bit Arm, which match JetPack 7.2's CUDA.
 
 ## Check the GPU
 
