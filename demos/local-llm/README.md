@@ -1,8 +1,8 @@
 # A vision-language model on the Jetson
 
-This demo runs Qwen3-VL, a vision-language model, on the Orin's GPU with llama.cpp, and asks it what a CSI camera sees. llama.cpp serves the model with an OpenAI-compatible API, so anything that talks to OpenAI's chat API can use it, on the Jetson or from another computer.
+This demo runs a vision-language model on the Orin's GPU with llama.cpp, and asks it what a CSI camera sees. llama.cpp serves the model with an OpenAI-compatible API, so anything that talks to OpenAI's chat API can use it, on the Jetson or from another computer.
 
-The model is Apache-2.0 licensed. `serve.sh` picks the 4-billion-parameter version on 8 GB and 16 GB modules and the 2-billion one on a 4 GB Orin Nano.
+`serve.sh` picks Qwen3-VL 4B on 8 GB and 16 GB modules and SmolVLM2 500M on a 4 GB Orin Nano, both Apache-2.0 licensed. On a 4 GB module even Qwen3-VL 2B doesn't fit next to ARK-OS. SmolVLM2's answers are shorter and less precise. To try another model, set `MODEL` to a Hugging Face GGUF repository and quantisation, as the comment in `serve.sh` shows.
 
 ## Install
 
@@ -12,7 +12,7 @@ You need internet on the Jetson and the CUDA toolkit, which comes with `sudo apt
 ./setup.sh
 ```
 
-The build takes about half an hour on an Orin NX, most of it compiling CUDA kernels. It goes to `~/llama.cpp`.
+The build takes about half an hour on an Orin NX or an Orin Nano, most of it compiling CUDA kernels. It goes to `~/llama.cpp`.
 
 ## Serve the model
 
@@ -31,7 +31,7 @@ sudo systemctl stop rtsp-server
 ./ask_camera.py --question "Describe what you see in one sentence."
 ```
 
-The script takes a picture with CAM0, sends it to the model, and prints the answer with how long it took. On an Orin NX 16GB the 4B model answers in about 4 seconds: 2.3 s to read the image and prompt, then about 20 tokens/s. `--sensor 1` uses CAM1, and `--image photo.jpg` asks about a file instead.
+The script takes a picture with CAM0, sends it to the model, and prints the answer with how long it took. On an Orin NX 16GB the 4B model answers in about 4 seconds: 2.3 s to read the image and prompt, then about 20 tokens/s. On an Orin Nano 4GB, SmolVLM2 answers in under 2 seconds. `--sensor 1` uses CAM1, and `--image photo.jpg` asks about a file instead.
 
 Small models describe a scene well and are weaker at long lists, which can repeat or invent objects. Ask for a sentence, or for the one thing you need to know, such as whether there is a person in the picture.
 
