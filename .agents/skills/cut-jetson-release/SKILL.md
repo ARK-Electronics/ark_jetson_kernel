@@ -59,7 +59,9 @@ List every draft with `AWS_REGION=us-west-1 aws s3 ls s3://arkelectron-downloads
 
 ## 4. Promote drafts to releases
 
-Promote once every product of the version has passed validation, and promote them together, so `flash_from_package.sh <product>` and ark-bench never hand out a mixed fleet. Promote within 90 days of the build: after that the draft is gone and the version must be cut again as the next one.
+Promote once every product of the version has passed validation, and promote them together, so `flash_from_package.sh <product>` never hands out a mixed fleet. Promote within 90 days of the build: after that the draft is gone and the version must be cut again as the next one.
+
+Promotion doesn't change what production flashes. ark-bench's bundle tests and their nightly prefetch flash the release pinned per product in `RELEASE_VERSIONS` (ark-bench `arkbenchlib/jetson_image_flasher.py`), so moving production onto a release is a separate ark-bench PR that bumps the pin.
 
 Each product has one `latest/`, shared by both JetPacks. Once a JetPack 7 version has shipped, promoting a JetPack 6 version points `latest/` back at JetPack 6, so settle which line `latest/` follows before promoting.
 
