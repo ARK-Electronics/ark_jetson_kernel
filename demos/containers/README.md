@@ -13,7 +13,7 @@ sudo apt update
 sudo apt install nvidia-jetpack
 ```
 
-Wait for the background install to finish before you reboot, until `pgrep -f nv-install-docker` prints nothing. Then restart Docker once so that it picks up the NVIDIA runtime, and add yourself to the `docker` group so you can run it without sudo:
+The background install, `nv-install-docker.service`, retries until apt releases its lock, so Docker can take several minutes to appear. Wait until `systemctl is-active docker` prints `active` before you reboot. Then restart Docker once so that it picks up the NVIDIA runtime, and add yourself to the `docker` group so you can run it without sudo:
 
 ```
 sudo systemctl restart docker

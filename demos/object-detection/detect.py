@@ -21,8 +21,12 @@ from gi.repository import GLib, Gst, GstRtspServer  # noqa: E402
 
 
 def hardware_encoder_works() -> bool:
-    """The Orin Nano has no NVENC, yet its plugin is installed, so only encoding a frame or two tells."""
-    probe = Gst.parse_launch("videotestsrc num-buffers=2 ! video/x-raw,width=320,height=240 ! nvvidconv ! video/x-raw(memory:NVMM),format=NV12 ! nvv4l2h264enc ! fakesink")
+    """Whether NVENC can encode. The Orin Nano has none: on JetPack 7 its GStreamer element is missing, and where
+    an element is installed without the engine, only encoding a frame or two tells."""
+    try:
+        probe = Gst.parse_launch("videotestsrc num-buffers=2 ! video/x-raw,width=320,height=240 ! nvvidconv ! video/x-raw(memory:NVMM),format=NV12 ! nvv4l2h264enc ! fakesink")
+    except GLib.Error:
+        return False
     probe.set_state(Gst.State.PLAYING)
     message = probe.get_bus().timed_pop_filtered(5 * Gst.SECOND, Gst.MessageType.EOS | Gst.MessageType.ERROR)
     probe.set_state(Gst.State.NULL)
