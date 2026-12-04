@@ -1,0 +1,2 @@
+# Ubuntu 24.04 builds python3-opencv against its numpy 1.26, so numpy 2 in the venv breaks `import cv2`.
+numpy<2
