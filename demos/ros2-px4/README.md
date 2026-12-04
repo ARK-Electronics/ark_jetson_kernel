@@ -16,7 +16,7 @@ You need internet on the Jetson, for example through your PC as [docs/share_wifi
 ./setup.sh
 ```
 
-It takes about 15 minutes on an Orin NX, most of it building `px4_msgs`. The messages have to match your PX4 version, so for a flight controller on PX4 v1.16 run `PX4_MSGS_BRANCH=release/1.16 ./setup.sh` instead. Each new shell then needs the workspace:
+It takes about 15 minutes on an Orin NX and 20 on an Orin Nano, most of it building `px4_msgs`. The messages have to match your PX4 version, so for a flight controller on PX4 v1.16 run `PX4_MSGS_BRANCH=release/1.16 ./setup.sh` instead. Each new shell then needs the workspace:
 
 ```
 source ~/ros2_ws/install/setup.bash

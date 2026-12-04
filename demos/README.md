@@ -31,9 +31,9 @@ Camera video to a ground station needs no demo: ARK-OS streams CAM0 over RTSP at
 
 ## Orin Nano or Orin NX
 
-Every demo here runs on an Orin Nano 4GB, so pick the module by how much you run at once.
+Every demo except the PX4 simulator ran on an Orin Nano 4GB as well, so pick the module by how much you run at once. MAVSDK and the link to PX4 were only tried on the NX, which had the flight controller and the simulator.
 
-- **Video encoding.** The Orin NX encodes H.264 in hardware and the Orin Nano does it on the CPU. A Nano still streamed 1080p at 30 fps here, but the encoder then competes with your own code for the CPU.
+- **Video encoding.** The Orin NX encodes H.264 in hardware and the Orin Nano does it on the CPU. A Nano kept up with 1080p at 30 fps here, and streamed the detection demo's 720p at 29 fps, but the encoder then competes with your own code for the CPU.
 - **GPU.** The NX 16GB did 7.7 TFLOPS of FP16 matrix maths against the Nano 4GB's 3.2. Small detection models run at camera rate on both, so larger models and several cameras at once are where the NX pulls ahead.
 - **Memory.** A 4 GB module has about 1.4 GB free beside ARK-OS. That holds YOLO and a 500M-parameter vision-language model, but not Qwen3-VL 2B or larger.
 

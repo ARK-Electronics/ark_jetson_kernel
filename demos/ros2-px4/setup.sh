@@ -23,6 +23,8 @@ mkdir -p "$WORKSPACE/src"
 if [ ! -d "$WORKSPACE/src/px4_msgs" ]; then
     git clone --depth 1 -b "$PX4_MSGS_BRANCH" https://github.com/PX4/px4_msgs.git "$WORKSPACE/src/px4_msgs"
 fi
+# On a 4 GB module a parallel build of px4_msgs can run out of memory. Two jobs built it in 19 minutes on an Orin Nano.
+if [ "$(awk '/MemTotal/ {print int($2 / 1048576 + 0.5)}' /proc/meminfo)" -le 4 ]; then export MAKEFLAGS=-j2; fi
 set +u  # ROS's setup scripts read unset variables
 source /opt/ros/jazzy/setup.bash
 cd "$WORKSPACE"

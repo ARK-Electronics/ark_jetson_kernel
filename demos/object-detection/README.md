@@ -27,7 +27,7 @@ sudo systemctl stop rtsp-server
 
 Open `rtsp://<jetson address>:8600/detect` in QGroundControl, VLC or `ffplay`. On the Jetson, the script prints the frame rate and the time per inference every five seconds.
 
-On an Orin NX the stream is encoded by the hardware encoder. The Orin Nano has none, so the script falls back to x264 on the CPU, which costs frame rate. `--width 640 --height 480` lightens both the encoder and the model's input.
+On an Orin NX the stream is encoded by the hardware encoder. The Orin Nano has none, so the script falls back to x264 on the CPU. An Orin Nano 4GB still held 30 fps at 1280x720, with the script using most of one CPU core.
 
 ## Other models
 
