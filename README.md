@@ -4,8 +4,8 @@ These scripts build and flash an image for a Jetson **Orin Nano** or **Orin NX**
 
 | Component | Version |
 | --- | --- |
-| JetPack | 6.2.2 |
-| L4T (BSP) | R36.5.0 |
+| JetPack | 6.2.3 |
+| L4T (BSP) | R36.5.2 |
 | Kernel | Linux 5.15 |
 | Host OS | Ubuntu 22.04 |
 
