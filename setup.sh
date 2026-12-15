@@ -181,6 +181,13 @@ download_with_retry "$BSP_URL" "$DOWNLOADS_DIR"
 download_with_retry "$ROOT_FS_URL" "$DOWNLOADS_DIR"
 download_with_retry "$PUBLIC_SOURCES_URL" "$DOWNLOADS_DIR" "$PUBLIC_SOURCES_FILE"
 
+# The camera userspace set provision_base.sh installs, fetched here so a build needs no network for it.
+source "$SCRIPT_DIR/scripts/camera_stack.sh"
+echo "Downloading the camera userspace set ${NV_CAMERA_STACK_VERSION}"
+for pkg in "${NV_CAMERA_PKGS[@]}"; do
+    download_with_retry "$(nv_camera_url "$pkg")" "$DOWNLOADS_DIR"
+done
+
 echo "Installing build prerequisites"
 sudo apt-get install -y -qq make build-essential bc flex bison libssl-dev
 

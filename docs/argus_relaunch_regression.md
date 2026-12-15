@@ -56,9 +56,9 @@ The data forces these conclusions:
 
 ## The fix (shipped in this repo)
 
-`--provision` now pins the camera userspace stack to `NV_CAMERA_STACK_VERSION` in versions.env. It is currently `36.4.4-20250616085344`, which is JetPack 6.2.1, the newest release that ran clean on the bench.
+Every build now pins the camera userspace stack, in `provision_base.sh`, to `NV_CAMERA_STACK_VERSION` in versions.env. It is currently `36.4.4-20250616085344`, which is JetPack 6.2.1, the newest release that ran clean on the bench.
 
-The 36.4.x debs declare `nvidia-l4t-core (<< 36.5-0)` and depend on exact stamps of cuda and nvsci, so provision.sh repacks them in `relax_l4t_deps`. It relaxes the core cap, removes the version from exact deps outside the set, retargets exact deps inside the set, and restamps the version to `NV_CAMERA_PIN_VERSION`, which is `36.5.99-20250616085344+ark1`.
+The 36.4.x debs declare `nvidia-l4t-core (<< 36.5-0)` and depend on exact stamps of cuda and nvsci, so provision_base.sh repacks them in `relax_l4t_deps`. It relaxes the core cap, removes the version from exact deps outside the set, retargets exact deps inside the set, and restamps the version to `NV_CAMERA_PIN_VERSION`, which is `36.5.99-20250616085344+ark1`.
 
 The debs then install as one ordinary `apt-get install --allow-downgrades` transaction, and the dpkg and apt state stays consistent: `apt-get check` is clean. They are held with `apt-mark hold`, so an upgrade on the device against NVIDIA's repo can't drag them back to the regressed stamp.
 

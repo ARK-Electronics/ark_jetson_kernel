@@ -89,7 +89,7 @@ v4l2-ctl --set-fmt-video=width=3840,height=2160,pixelformat=RG10 --stream-mmap -
 
 ### GStreamer
 
-A provisioned image, which is what `build.sh` makes by default, already has the Tegra GStreamer plugins `nvarguscamerasrc`, `nvvidconv` and `nvv4l2*`. They come from the `nvidia-l4t-gstreamer` package. Install `nvidia-jetpack` only if you also need the full CUDA and TensorRT stack.
+Every image `build.sh` makes, `--no-provision` included, already has the Tegra GStreamer plugins `nvarguscamerasrc`, `nvvidconv` and `nvv4l2*`. They come from the `nvidia-l4t-gstreamer` package. Install `nvidia-jetpack` only if you also need the full CUDA and TensorRT stack.
 
 This sends an H.264 stream over UDP. Change the address and port to your receiver's:
 
@@ -123,4 +123,4 @@ gst-launch-1.0 nvarguscamerasrc sensor-id=1 ...
 
 NVIDIA introduced it in the L4T 36.4.7 userspace refresh, and it is still present in 36.5.0. The kernel, the device tree and the RCE firmware are not involved. NVIDIA's forum workaround, keeping the camera RTCPU powered, does **not** prevent it on Orin NX.
 
-This repo ships a fix. Provisioning, which `build.sh` does by default, pins the camera userspace packages for gstreamer, camera and multimedia to the last good release, through `NV_CAMERA_STACK_VERSION` in `versions.env`. [argus_relaunch_regression.md](argus_relaunch_regression.md) has the full evidence, the steps to reproduce it and the bench data. The issue is [#107](https://github.com/ARK-Electronics/ark_jetson_kernel/issues/107).
+This repo ships a fix. Every build pins the camera userspace packages for gstreamer, camera and multimedia to the last good release, through `NV_CAMERA_STACK_VERSION` in `versions.env`. [argus_relaunch_regression.md](argus_relaunch_regression.md) has the full evidence, the steps to reproduce it and the bench data. The issue is [#107](https://github.com/ARK-Electronics/ark_jetson_kernel/issues/107).

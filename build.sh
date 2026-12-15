@@ -4,11 +4,11 @@
 #   (default)             wipe staging/{TARGET}/, re-stage, provision, then build
 #   --fast                reuse the existing staged tree — recompile the kernel/DT
 #                         only, no re-stage and no re-provision (needs a prior build)
-#   --no-provision        re-stage and build a bare image, skipping provisioning
+#   --no-provision        re-stage and build without ARK-OS, jetson-stats and the bench tools
 #   --clean, --provision  accepted but redundant now — they are the default
 #
 # A full build (the default) stages the L4T tree under its own staging/{TARGET}/,
-# provisions the rootfs (ARK-OS + the pinned camera stack), then compiles the
+# provisions the rootfs (provision_base.sh always, provision.sh unless --no-provision), then compiles the
 # kernel. --fast skips straight to the compile against an existing tree. Products
 # share no mutable state.
 
@@ -253,53 +253,66 @@ src = src.replace(guard, "# Everything above reaches the disk before the guard g
 open(path, 'w').write(src)
 PY
 
-    if [ "$PROVISION" -eq 1 ]; then
-        PROVISION_SCRIPT="$SCRIPT_DIR/provision.sh"
-        if [ ! -f "$PROVISION_SCRIPT" ]; then
-            echo "ERROR: provisioning requested but provision.sh not found." >&2
-            exit 1
+    # Every image gets provision_base.sh: the camera userspace set, the apt holds on the boot chain and the
+    # clock fix. provision.sh, the apps layer (ARK-OS, jetson-stats, bench tools), is what --no-provision skips.
+    echo "========================================="
+    echo "  Provisioning rootfs for $TARGET"
+    echo "========================================="
+
+    ROOTFS_DIR="$L4T_DIR/rootfs"
+    # NVIDIA's apt source has a templated <SOC> entry resolved only on the device. In the chroot it 404s and
+    # fails apt-get update, so it moves aside while the rootfs is provisioned and comes back after.
+    NV_APT_SRC="$ROOTFS_DIR/etc/apt/sources.list.d/nvidia-l4t-apt-source.list"
+
+    cleanup_chroot() {
+        sudo rm -f "$ROOTFS_DIR/usr/sbin/policy-rc.d"
+        [ -f "$NV_APT_SRC.provision-disabled" ] && sudo mv "$NV_APT_SRC.provision-disabled" "$NV_APT_SRC"
+        # /proc and /sys pull in nested submounts (binfmt_misc, cgroup, ...) via
+        # mount propagation, so a plain umount fails "busy" and silently leaves them
+        # mounted — later bloating the flash package's rootfs tar with live
+        # /sys + /proc. -R tears down the whole subtree, -l detaches even if briefly
+        # held. Warn loudly if anything survives rather than leaving a dirty rootfs.
+        for mp in dev/pts dev sys proc; do
+            sudo umount -R -l "$ROOTFS_DIR/$mp" 2>/dev/null || true
+        done
+        if mount | grep -q " on $ROOTFS_DIR/"; then
+            echo "WARNING: mounts still present under $ROOTFS_DIR after cleanup:" >&2
+            mount | grep " on $ROOTFS_DIR/" >&2
         fi
+    }
+    trap cleanup_chroot EXIT
 
-        echo "========================================="
-        echo "  Provisioning rootfs for $TARGET"
-        echo "========================================="
+    sudo mount --bind /proc "$ROOTFS_DIR/proc"
+    sudo mount --bind /sys "$ROOTFS_DIR/sys"
+    sudo mount --bind /dev "$ROOTFS_DIR/dev"
+    sudo mount --bind /dev/pts "$ROOTFS_DIR/dev/pts"
+    # The chroot has no init, so a maintainer script that starts a daemon would fail or hang. policy-rc.d
+    # answering 101 blocks every start, whether or not each package's scripts check for themselves.
+    printf '#!/bin/sh\nexit 101\n' | sudo tee "$ROOTFS_DIR/usr/sbin/policy-rc.d" >/dev/null
+    sudo chmod 0755 "$ROOTFS_DIR/usr/sbin/policy-rc.d"
+    [ -f "$NV_APT_SRC" ] && sudo mv "$NV_APT_SRC" "$NV_APT_SRC.provision-disabled"
 
-        ROOTFS_DIR="$L4T_DIR/rootfs"
+    export ROOTFS_DIR TARGET DOWNLOADS_DIR
+    if ! bash "$SCRIPT_DIR/provision_base.sh"; then
+        echo "ERROR: the base provisioning layer failed (see output above); aborting build." >&2
+        exit 1
+    fi
 
-        cleanup_chroot() {
-            # /proc and /sys pull in nested submounts (binfmt_misc, cgroup, ...) via
-            # mount propagation, so a plain umount fails "busy" and silently leaves them
-            # mounted — later bloating the flash package's rootfs tar with live
-            # /sys + /proc. -R tears down the whole subtree, -l detaches even if briefly
-            # held. Warn loudly if anything survives rather than leaving a dirty rootfs.
-            for mp in dev/pts dev sys proc; do
-                sudo umount -R -l "$ROOTFS_DIR/$mp" 2>/dev/null || true
-            done
-            if mount | grep -q " on $ROOTFS_DIR/"; then
-                echo "WARNING: mounts still present under $ROOTFS_DIR after cleanup:" >&2
-                mount | grep " on $ROOTFS_DIR/" >&2
-            fi
-        }
-        trap cleanup_chroot EXIT
-
-        sudo mount --bind /proc "$ROOTFS_DIR/proc"
-        sudo mount --bind /sys "$ROOTFS_DIR/sys"
-        sudo mount --bind /dev "$ROOTFS_DIR/dev"
-        sudo mount --bind /dev/pts "$ROOTFS_DIR/dev/pts"
+    if [ "$PROVISION" -eq 1 ]; then
         sudo cp /etc/resolv.conf "$ROOTFS_DIR/etc/resolv.conf"
-
-        export ROOTFS_DIR TARGET
-        if ! bash "$PROVISION_SCRIPT"; then
+        if ! bash "$SCRIPT_DIR/provision.sh"; then
             echo "ERROR: rootfs provisioning failed (see output above); aborting build." >&2
             exit 1
         fi
-
-        cleanup_chroot
-        trap - EXIT
-
-        echo "Rootfs provisioning complete."
-        echo ""
+    else
+        echo "Skipping the apps layer (ARK-OS, jetson-stats, bench tools): --no-provision."
     fi
+
+    cleanup_chroot
+    trap - EXIT
+
+    echo "Rootfs provisioning complete."
+    echo ""
 
     echo "Extracting kernel sources..."
     tar -xjf "$DOWNLOADS_DIR/$PUBLIC_SOURCES_FILE" -C "$STAGING_DIR/"
