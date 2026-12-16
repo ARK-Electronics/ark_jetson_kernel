@@ -149,7 +149,8 @@ jobs:
         # loudly to the newest published (pre)release if the pin isn't published. The
         # draft ships a flashable, provisioned image; promote.yml releases it with no
         # rebuild. PR/main builds only compile-check, so --no-provision skips the
-        # ~6 min provision and its NVIDIA/GitHub network deps.
+        # apps layer (ARK-OS, jetson-stats) and its GitHub and Ubuntu network deps.
+        # The base layer (camera set, apt holds) still runs on every build.
         run: |
           if [ -n "${{ steps.tag.outputs.target }}" ]; then
             ./build.sh ${{ steps.tag.outputs.target }} --provision

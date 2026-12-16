@@ -58,7 +58,7 @@ Build the image for your carrier:
 - The target is `PAB`, `JAJ`, `PAB_V3` or `all`.
 - By default a build stages `staging/{TARGET}/` again from scratch and provisions the image, which preinstalls [ARK-OS](https://github.com/ARK-Electronics/ARK-OS) and tooling. To add your own packages to the image, edit [`provision.sh`](provision.sh).
 - `--fast` reuses the staged tree and only recompiles the kernel and device tree. Use it for quick changes after a full build.
-- `--no-provision` builds a bare image without ARK-OS. `--clean` and `--provision` are still accepted, but they are the default now.
+- `--no-provision` leaves out ARK-OS, jetson-stats and the bench tools ([`provision.sh`](provision.sh)). Every image, this one included, gets [`provision_base.sh`](provision_base.sh): the camera userspace set from `versions.env`, the apt holds on the kernel, DTBs, initrd and bootloader ARK builds, and the clock fix for autologin. `--clean` and `--provision` are still accepted, but they are the default now.
 
 ### 3. Add WiFi (optional)
 
