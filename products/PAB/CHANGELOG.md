@@ -1,5 +1,12 @@
 # Release Notes
 
+## 6.2.3.1 - 2026-12-16
+
+- Updated to JetPack 6.2.3 (L4T R36.5.2): Linux kernel 5.15.199 with its security fixes, and NVIDIA's updated bootloader, firmware and GPU driver
+- The camera userspace stays pinned to the L4T 36.4.4 packages and held from `apt upgrade`: NVIDIA's 36.5.2 camera packages still hung a camera relaunch on the bench
+- Images built with `build.sh --no-provision` now get the pinned camera userspace and the `apt upgrade` holds on the kernel, initrd and bootloader, which they had skipped
+- `flash_from_package.sh` no longer stops before flashing when `apt-get update` on the host fails on one broken package source
+
 ## 7.2.1.1 - 2026-11-23
 
 - Moved to JetPack 7.2.1 (L4T R39.2.1): Ubuntu 24.04 and Linux 6.8
