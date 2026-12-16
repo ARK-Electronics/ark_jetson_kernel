@@ -36,7 +36,7 @@ chmod +x flash_from_package.sh
 ./flash_from_package.sh pab        # or jaj / pab-v3, or a specific tag like pab-6.2.2.9
 ```
 
-Without a tag, the script flashes the latest release. To flash JetPack 6, pass a 6.2.2.x tag such as `pab-6.2.2.9`.
+Without a tag, the script flashes the latest release. To flash JetPack 6, pass a 6.2.x tag such as `pab-6.2.3.1`.
 
 The script flashes the QSPI bootloader and writes the rootfs to NVMe. One package covers every Orin Nano and NX module variant. [packaging/README.md](packaging/README.md) has the details.
 
