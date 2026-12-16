@@ -1,6 +1,8 @@
 # Releases a bench-validated draft: copies dev/jetson/<product>/<version>/ byte for byte
 # into the product's release folder, points latest/ at it and publishes the product's
 # changelog as of the tag. Promote all three products of a version together.
+# latest/ and the changelog follow the newest JetPack, so a release on the older line
+# runs with latest unticked and gets its changelog from main's, published separately.
 
 name: Promote
 
@@ -10,6 +12,10 @@ on:
       tag:
         description: Draft tag to release, e.g. jaj-6.2.2.7
         required: true
+      latest:
+        description: Point latest/ at it and publish the tag's changelog
+        type: boolean
+        default: true
 
 concurrency:
   group: promote-${{ inputs.tag }}
@@ -43,6 +49,7 @@ jobs:
         env:
           DOWNLOADS_BUCKET: ${{ vars.DOWNLOADS_BUCKET }}
           TAG: ${{ inputs.tag }}
+          LATEST: ${{ inputs.latest }}
         run: |
           set -euo pipefail
           # pab-v3- before pab-, as in build.yml
@@ -58,8 +65,10 @@ jobs:
           if ! aws s3api head-object --bucket "$DOWNLOADS_BUCKET" --key "jetson/$product/$version/SHA256SUMS" >/dev/null 2>&1; then
             ark-downloads/downloads.py release "dev/jetson/$product/$version" "jetson/$product/$version"
           fi
-          ark-downloads/downloads.py promote "jetson/$product/$version" "jetson/$product/latest"
-          ark-downloads/downloads.py put "products/$target/CHANGELOG.md" "jetson/$product/CHANGELOG.md"
+          if [ "$LATEST" = true ]; then
+            ark-downloads/downloads.py promote "jetson/$product/$version" "jetson/$product/latest"
+            ark-downloads/downloads.py put "products/$target/CHANGELOG.md" "jetson/$product/CHANGELOG.md"
+          fi
           ark-downloads/downloads.py index
 
           echo "Released https://downloads.arkelectron.com/jetson/$product/$version/" >> "$GITHUB_STEP_SUMMARY"
