@@ -9,6 +9,7 @@ New source files, such as a sensor driver, go in `kernel_overlay/` instead.
 | Patch | What it fixes |
 | --- | --- |
 | `0001-efi-keep-runtime-services-and-optee-calls-apart.patch` | A board that hangs when a UEFI variable is read or written while a Linux OP-TEE call, such as an fTPM command, is in OP-TEE. The patch header has what was seen. |
+| `0002-spi-tegra114-keep-software-cs-for-multi-transfer-messages.patch` | SPI devices whose reads are a command transfer then a data transfer, such as the PAB_V3's KSZ8795 switch, reading zeros on R36.5.2, because chip select drops between the two. |
 
 ## Adding a patch
 

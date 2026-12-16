@@ -1,0 +1,90 @@
+spi: tegra114: keep software chip select for multi-transfer messages
+
+L4T R36.5.2 moved messages of several transfers to the controller's
+hardware chip select whenever one transfer leaves cs_change clear. The
+hardware asserts chip select per transfer, so it deasserts between
+transfers that the SPI core expects to run under one assertion.
+
+A KSZ8795 register read is such a message: a two-byte command transfer,
+then the data transfer. On R36.5.2 the switch reads back zeros, and
+spi_ks8995 fails its probe on the PAB_V3 with "chip family id mismatch:
+expected 0x87 but 0x00 read". R36.5.0 probes it.
+
+This restores R36.5.0's choice: hardware chip select for a single transfer
+only, and software chip select held across the whole message otherwise.
+
+Applies to the Linux 5.15 tree in L4T R36.5.2.
+---
+--- a/drivers/spi/spi-tegra114.c
++++ b/drivers/spi/spi-tegra114.c
+@@ -855,34 +855,16 @@
+ 		if (spi->cs_gpiod)
+ 			gpiod_set_value(spi->cs_gpiod, 1);
+ 
+-		/*
+-		 * CS mode selection:
+-		 * - Single transfer: use transfer's cs_change flag.
+-		 * - Multi-transfer: use pre-determined mode from
+-		 *   pre-scan in tegra_spi_transfer_one_message().
+-		 */
+-		if (is_single_xfer) {
+-			if (!t->cs_change) {
+-				tspi->use_hw_based_cs = true;
+-				command1 &= ~(SPI_CS_SW_HW | SPI_CS_SW_VAL);
+-			} else {
+-				tspi->use_hw_based_cs = false;
+-				command1 |= SPI_CS_SW_HW;
+-				if (spi->mode & SPI_CS_HIGH)
+-					command1 |= SPI_CS_SW_VAL;
+-				else
+-					command1 &= ~SPI_CS_SW_VAL;
+-			}
++		if (is_single_xfer && !(t->cs_change)) {
++			tspi->use_hw_based_cs = true;
++			command1 &= ~(SPI_CS_SW_HW | SPI_CS_SW_VAL);
+ 		} else {
+-			if (tspi->use_hw_based_cs) {
+-				command1 &= ~(SPI_CS_SW_HW | SPI_CS_SW_VAL);
+-			} else {
+-				command1 |= SPI_CS_SW_HW;
+-				if (spi->mode & SPI_CS_HIGH)
+-					command1 |= SPI_CS_SW_VAL;
+-				else
+-					command1 &= ~SPI_CS_SW_VAL;
+-			}
++			tspi->use_hw_based_cs = false;
++			command1 |= SPI_CS_SW_HW;
++			if (spi->mode & SPI_CS_HIGH)
++				command1 |= SPI_CS_SW_VAL;
++			else
++				command1 &= ~SPI_CS_SW_VAL;
+ 		}
+ 
+ 		if (!tspi->prod_list) {
+@@ -1092,26 +1074,6 @@
+ 
+ 	single_xfer = list_is_singular(&msg->transfers);
+ 
+-	/*
+-	 * For multi-transfer messages, pre-scan to determine CS mode.
+-	 * Per SPI framework, cs_change=0 (default) on intermediate transfers
+-	 * means keep CS asserted. Use hardware CS for this, as it maintains
+-	 * CS automatically between transfers. Only use software CS when all
+-	 * transfers have cs_change=1, explicitly requesting CS toggling.
+-	 */
+-	if (!single_xfer) {
+-		struct spi_transfer *tmp;
+-		bool need_cs_hold = false;
+-
+-		list_for_each_entry(tmp, &msg->transfers, transfer_list) {
+-			if (!tmp->cs_change) {
+-				need_cs_hold = true;
+-				break;
+-			}
+-		}
+-		tspi->use_hw_based_cs = need_cs_hold;
+-	}
+-
+ 	list_for_each_entry(xfer, &msg->transfers, transfer_list) {
+ 		u32 cmd1;
+ 

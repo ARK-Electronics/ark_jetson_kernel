@@ -15,7 +15,7 @@ reads hangs it as well.
 A runtime service now waits for the OP-TEE calls in flight to finish and
 holds new ones off until it returns. The wait is bounded at ten seconds.
 
-Applies to the Linux 5.15 tree in L4T R36.5.0.
+Applies to the Linux 5.15 trees in L4T R36.5.0 and R36.5.2.
 ---
 diff --git a/drivers/firmware/efi/runtime-wrappers.c b/drivers/firmware/efi/runtime-wrappers.c
 index 1fba4e0..43f85b6 100644

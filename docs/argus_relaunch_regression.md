@@ -2,6 +2,8 @@
 
 This page tracks [issue #107](https://github.com/ARK-Electronics/ark_jetson_kernel/issues/107). Camera pipelines that work on our old images based on R36.4.3 misbehave on the R36.5.0 / JetPack 6.2.2 base. **Status: we reproduced it on the bench, traced the root cause to NVIDIA's closed camera userspace, and fixed it in this repo by pinning that stack to the last good release (2026-07-17).** The kernel, the device tree and the RCE firmware that we build and flash are cleared. Nothing on the BSP side of this repo is at fault.
 
+R36.5.2 / JetPack 6.2.3 no longer produces the dirty teardowns, but it still hung a relaunch on the bench, so the pin stays. See [Retest on R36.5.2](#retest-on-r3652-2026-12-15).
+
 ## Symptom
 
 The stock 36.5.0 userspace misbehaves in two distinct ways. Neither happens on 36.4.3 or 36.4.4.
@@ -19,6 +21,7 @@ You can grep for these signatures: `Argus Correctable Error Status`, `NvBufSurfa
 | 36.4.4 | 6.2.1 | ≈36.4.3 | good — **bench-validated 100/100 clean** (this is the pin) |
 | 36.4.7 | 6.2.1 apt refresh | `libnvscf.so` + `libnvodm_imager.so` rebuilt, all else byte-identical to 36.4.4 | regressed — NVIDIA: "Suppose it's regressing for R36.4.7" |
 | 36.5.0 | 6.2.2 | further changes on the 36.4.7 line | regressed — bench: 248/252 dirty teardowns, 3 daemon segfaults in 252 launches |
+| 36.5.2 | 6.2.3 | `libnvscf.so` and `libnvodm_imager.so` rebuilt again | improved, not cleared — bench: no dirty teardowns, 1 hang in 300 launches, no daemon segfault |
 
 These are the main external threads:
 
@@ -53,6 +56,21 @@ The data forces these conclusions:
 - **The kernel side is cleared**, including the capture-ivc channel semaphore that is new in 36.5.0. It was loaded and active during all 250 clean launches, and dmesg stayed silent through every failure, so the crashes never touched the kernel logs. Its error path leaks the semaphore, through a missing `up()` on `-EBADF` in `tegra_capture_ivc_notify_chan_id()`. That remains a latent NVIDIA bug, but it does not trigger this regression.
 - The two failure signatures come from the same userspace. Both vanish together with the version swap.
 - A partial swap does not work. 36.4.x `nvidia-l4t-camera` alone against 36.5.0 multimedia fails with `(Argus) Error BadParameter: Invalid surface count`, because the NvBufSurface ABI differs. The four debs must move as a set.
+
+## Retest on R36.5.2 (2026-12-15)
+
+NVIDIA rebuilt `libnvscf.so` and `libnvodm_imager.so` again for 36.5.2. We ran the repro on the same PAB_V3 bench, an Orin NX 16GB with two IMX219, with 300 launches alternating the cameras on each stack over the 36.5.2 kernel and firmware.
+
+| Camera userspace | Launches | PASS | DIRTY | FAIL (daemon SEGV events) |
+|---|---|---|---|---|
+| stock 36.5.2 | 300 | 299 | 0 | 1 (0) |
+| repacked `+ark1` 36.4.4 set (the pin) | 300 | 287 | 0 | 13 (0) |
+
+The dirty teardowns are gone in 36.5.2. Its one FAIL is a real hang: no frames, `Failed to create CaptureSession` after `(Argus) Error Timeout` in the client, and a daemon that logged nothing after `CameraProvider initialized` until the client was killed. That is how signature #2 started on 36.5.0, though this time the daemon did not segfault.
+
+The pinned set's 13 FAILs are not hangs. Each one wrote frames and logged no Argus error, and was cut off by the harness's old 30 s limit, since 90 JPEG-encoded 1080p frames take 24–29 s on this module. The harness below now allows 60 s.
+
+The pin stays for 6.2.3.1. Run the repro again on the next BSP bump.
 
 ## The fix (shipped in this repo)
 
@@ -108,7 +126,7 @@ for ((i=1;i<=ITER;i++)); do
             ! "$CAPS" ! nvvidconv ! 'video/x-raw, format=I420' ! jpegenc ! multifilesink location="$jpg" \
             > "$log" 2>&1; rc=$?
     else
-        timeout -k 5 30 gst-launch-1.0 -e nvarguscamerasrc sensor-id="$id" num-buffers=90 \
+        timeout -k 5 60 gst-launch-1.0 -e nvarguscamerasrc sensor-id="$id" num-buffers=90 \
             ! "$CAPS" ! nvvidconv ! 'video/x-raw, format=I420' ! jpegenc ! multifilesink location="$jpg" \
             > "$log" 2>&1; rc=$?
     fi
@@ -161,3 +179,5 @@ NVIDIA's apt pool keeps all the 36.4.x debs, which is what makes the pin reprodu
 | 2026-07-17 | same, 36.4.3 userspace | same | u343: alternate ×150 | 150/0/0 | teardowns clean, rtcpu `auto` |
 | 2026-07-17 | same, 36.4.4 userspace | same | u344: alternate ×100 | 100/0/0 | pin candidate confirmed |
 | 2026-07-17 | same, repacked `+ark1` 36.4.4 via plain apt | same | final: alternate ×20 | 20/0/0 | shipped-image state; `apt-get check` clean, set held |
+| 2026-12-15 | PAB_V3, Orin NX 16GB, jetpack6 on 36.5.2, `--no-provision` | 2× IMX219 | stock 36.5.2 stack: alternate ×300, gap 10 | 299/0/1 | i=8 no frames, `Failed to create CaptureSession` after `Error Timeout`, no SEGV |
+| 2026-12-15 | same, 6.2.3.1 candidate with the pin | same | alternate ×300, gap 10 | 287/0/13 | every FAIL wrote frames with no Argus error: the 30 s harness limit, not a hang |
