@@ -1,5 +1,14 @@
 # Release Notes
 
+## 6.2.3.2 - 2026-12-22
+
+- ARK-OS updated to v1.6.0
+- The ARK UI has an ARK32 page that reads, configures and flashes AM32 and ARK32 ESCs through the flight controller. ArduPilot needs its passthrough parameters set, and PX4 needs a build from `main`, since v1.18 doesn't include ESC passthrough
+- The ARK UI's Video page switches the camera overlay, and the Video and System pages have a Reboot button
+- The Logs page finds logs on PX4 v1.18 again
+- The onboard Flight Review no longer answers every page and upload with an error when its database is missing its tables
+- With an LTE modem fitted, MAVLink reconnects right after a flight controller reboot. ModemManager had held the flight controller's USB port for about 25 s
+
 ## 6.2.3.1 - 2026-12-16
 
 - Updated to JetPack 6.2.3 (L4T R36.5.2): Linux kernel 5.15.199 with its security fixes, and NVIDIA's updated bootloader, firmware and GPU driver
